@@ -1,4 +1,4 @@
-from anyio import Path
+from pathlib import Path
 import pandas as pd
 import streamlit as st
 
@@ -8,7 +8,7 @@ st.set_page_config(
     layout="wide",
 )
 
-DATA_PATH = "./data/data.csv"
+DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "data.csv"
 POLLUTANTS = ["PM2.5", "PM10", "CO", "NO2"]
 MONTH_NAMES = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -59,7 +59,14 @@ st.caption(
     "Explore pollutant concentrations at the Guanyuan monitoring station in Beijing "
     "using the PRSA dataset. Data covers March 2013 through February 2017."
 )
-    
+
+if not DATA_PATH.is_file():
+    st.error(
+        "Dataset not found. Make sure data/data.csv is included in the repository "
+        "and pushed to the branch deployed by Streamlit Cloud."
+    )
+    st.stop()
+
 df = load_data(DATA_PATH)
 years = sorted(df["year"].dropna().astype(int).unique().tolist())
 
