@@ -1,14 +1,12 @@
-from pathlib import Path
 import pandas as pd
 import streamlit as st
-
 
 st.set_page_config(
     page_title="Guanyuan Air Quality",
     layout="wide",
 )
 
-DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "data.csv"
+DATA_PATH = "./data/data.csv"
 POLLUTANTS = ["PM2.5", "PM10", "CO", "NO2"]
 MONTH_NAMES = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -32,7 +30,7 @@ def load_data(path: str) -> pd.DataFrame:
         data["wd"] = data["wd"].ffill()
 
     data["datetime"] = pd.to_datetime(data[["year", "month", "day", "hour"]])
-    data["day_type"] = data["datetime"].dt.dayofweek.map(
+    data["day_type"] = data["datetime"].dt.day_of_week.map(
         lambda day: "Weekend" if day >= 5 else "Weekday"
     )
     data["season"] = data["month"].map(
@@ -59,13 +57,6 @@ st.caption(
     "Explore pollutant concentrations at the Guanyuan monitoring station in Beijing "
     "using the PRSA dataset. Data covers March 2013 through February 2017."
 )
-
-if not DATA_PATH.is_file():
-    st.error(
-        "Dataset not found. Make sure data/data.csv is included in the repository "
-        "and pushed to the branch deployed by Streamlit Cloud."
-    )
-    st.stop()
 
 df = load_data(DATA_PATH)
 years = sorted(df["year"].dropna().astype(int).unique().tolist())
@@ -149,7 +140,7 @@ with tab_data:
     st.subheader("Cleaned data preview")
     st.dataframe(
         filtered.sort_values("datetime").drop(columns=["datetime", "day_type", "season"])
-        .head(500), use_container_width=True, hide_index=True
+        .head(500), width="stretch", hide_index=True
     )
     st.caption(f"Showing up to 500 of {len(filtered):,} filtered rows.")
 
